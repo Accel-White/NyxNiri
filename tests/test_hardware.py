@@ -8,6 +8,7 @@ from unittest.mock import patch
 
 from nyxniri.deploy.hardware import classify_gpu_devices
 from nyxniri.deploy.deploy import deploy_selected_configs, test_deploy
+from nyxniri.deploy.templates import _phase_render_templates
 from nyxniri.doctor import generate_bug_report
 from tests.utils import TempEnv
 
@@ -106,6 +107,29 @@ class TestGpuContracts(unittest.TestCase):
         self.assertIn(b'~/Pictures/Screenshots/', first)
         self.assertNotIn(b"/home/user", first)
         self.assertEqual((target / "__custom__.kdl").read_text(), OLD_CONFIG)
+
+    def test_screenshot_path_respects_home_directory_boundary(self):
+        target = self._old_config()
+        home = self.ctx.home
+        sibling = home.with_name(home.name + "-backup") / "Pictures"
+        external = home.parent / "external-pictures"
+        for pics_dir, expected in (
+            (home / "Pictures", "~/Pictures"),
+            (home / "media" / "pictures", "~/media/pictures"),
+            (sibling, str(sibling)),
+            (external, str(external)),
+        ):
+            with self.subTest(pics_dir=pics_dir), patch(
+                "nyxniri.deploy.templates.get_pics_dir", return_value=pics_dir
+            ):
+                _phase_render_templates("niri")
+                first = (target / "config.kdl").read_bytes()
+                self.assertIn(
+                    f'screenshot-path "{expected}/Screenshots/'.encode(), first
+                )
+                _phase_render_templates("niri")
+                self.assertEqual((target / "config.kdl").read_bytes(), first)
+                self.assertEqual((target / "__custom__.kdl").read_text(), OLD_CONFIG)
 
     def test_other_app_deploy_leaves_niri_untouched(self):
         target = self._old_config()
