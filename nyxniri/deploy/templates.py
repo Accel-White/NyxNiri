@@ -38,9 +38,9 @@ def _phase_render_templates(only_app: Optional[str] = None) -> None:
             content = niri_conf.read_text(encoding="utf-8", errors="replace")
             content = content.replace("/home/user", str(home))
             pics_dir = get_pics_dir()
-            if str(pics_dir).startswith(str(home)):
-                rel_pics = "~" + str(pics_dir)[len(str(home)):]
-            else:
+            try:
+                rel_pics = "~/" + str(pics_dir.relative_to(home))
+            except ValueError:
                 rel_pics = str(pics_dir)
             screenshot_target = f'screenshot-path "{rel_pics}/Screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png"'
             content = re.sub(r'^\s*(//)?\s*screenshot-path\s+.*', screenshot_target, content, flags=re.MULTILINE)
