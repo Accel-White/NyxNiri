@@ -180,6 +180,20 @@ def _check_portal_gtk(env) -> None:
         except Exception:
             pass
 
+def _check_portal_gnome(env) -> None:
+    if not shutil.which("pacman"):
+        print(msg("doctor_warn", text("屏幕共享: 无法通过 pacman 检查 GNOME 后端安装状态", "Screen sharing: GNOME backend installation not checked (pacman unavailable)")))
+        return
+    try:
+        res = subprocess.run(["pacman", "-Qq", "xdg-desktop-portal-gnome"], capture_output=True, check=False, timeout=10)
+    except (OSError, subprocess.TimeoutExpired):
+        print(msg("doctor_warn", text("屏幕共享: GNOME 后端包查询失败", "Screen sharing: GNOME backend package query failed")))
+        return
+    if res.returncode == 0:
+        print(msg("doctor_ok", text("屏幕共享: xdg-desktop-portal-gnome 后端包已安装（未验证实际共享）", "Screen sharing: xdg-desktop-portal-gnome package installed (sharing not tested)")))
+    else:
+        print(msg("doctor_warn", text("屏幕共享: 未确认 xdg-desktop-portal-gnome 已安装；默认 Niri 共享路径可能不可用，自定义后端除外", "Screen sharing: xdg-desktop-portal-gnome not confirmed installed; default Niri sharing may be unavailable unless a custom backend is used")))
+
 def _check_portal_config(env) -> None:
     portal_conf = env.config_dir / "xdg-desktop-portal" / "niri-portals.conf"
     portal_conf2 = env.config_dir / "xdg-desktop-portal" / "portals.conf"
@@ -303,6 +317,7 @@ DOCTOR_SECTIONS = [
     ("doctor_sec_services", [
         _check_portal_active,
         _check_portal_gtk,
+        _check_portal_gnome,
         _check_portal_config,
     ]),
     ("doctor_sec_extensions", [
