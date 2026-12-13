@@ -27,6 +27,7 @@ margin_edge = 10
 scale = 1.1
 shadow = false
 end = [
+    "privacy",
     "media",
     "volume",
     "tray",
@@ -268,6 +269,10 @@ max_length = 170
 [widget.tray]
 detached_panel = true
 drawer = true
+
+[widget.privacy]
+type = "privacy"
+hide_inactive = true
 
 [widget.ram]
 show_glyph = false
