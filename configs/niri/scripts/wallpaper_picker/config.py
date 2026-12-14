@@ -22,7 +22,15 @@ STATIC_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".jxl", ".avif", ".bmp", 
 VIDEO_EXTENSIONS = {".mp4", ".webm", ".mkv", ".mov", ".gif"}
 ALL_SUPPORTED_EXTENSIONS = STATIC_EXTENSIONS | VIDEO_EXTENSIONS
 
-CACHE_DIR = os.path.expanduser("~/.cache/nyxniri/thumbnails")
+def _thumbnail_cache_dir() -> str:
+    """Use the XDG cache base; ignore unset, empty or relative overrides."""
+    base = os.environ.get("XDG_CACHE_HOME", "")
+    if not os.path.isabs(base):
+        base = os.path.expanduser("~/.cache")
+    return os.path.join(base, "nyxniri", "thumbnails")
+
+
+CACHE_DIR = _thumbnail_cache_dir()
 NOCTALIA_CONFIG_PATH = os.path.expanduser("~/.config/noctalia/noctalia-config.toml")
 USER_DIRS_PATH = os.path.expanduser("~/.config/user-dirs.dirs")
 
